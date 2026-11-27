@@ -1,0 +1,26 @@
+flowchart LR
+  USER["Profissional / cliente\nNavegador"] -->|HTTP local ou via SSH tunnel| NGINX["frontend\nNginx: assets + reverse proxy"]
+  NGINX -->|FastCGI :9000\nsomente index.php| PHP["app\nPHP-FPM 8.3 / MVC"]
+  PHP -->|PDO\nrede Docker| MYSQL[("db\nMySQL 8.4\nvolume persistente")]
+  PHP -->|grava fila| Q["notificacoes_email\nno MySQL"]
+  WORKER["notifications-worker\nCLI: scripts/processar-emails.php\nexecução opcional"] -->|lê/atualiza fila| MYSQL
+  WORKER -. "SMTP só se configurado para caixa de teste" .-> SMTP["Servidor SMTP de teste"]
+  GRAFANA["grafana\nDashboard provisionado"] -->|SELECT somente leitura| MYSQL
+  NGINX -. "stdout/stderr" .-> LOGS["docker compose logs"]
+  PHP -. "stdout/stderr" .-> LOGS
+  WORKER -. "resumo de execução" .-> LOGS
+  GRAFANA -. "captura real após execução" .-> EVID["docs/evidencias/\nlogs + screenshot"]
+
+  subgraph COMPOSE["Docker Compose — prova de conceito em um host"]
+    NGINX
+    PHP
+    MYSQL
+    Q
+    WORKER
+    GRAFANA
+  end
+
+  LIMIT["Limite atual: PHP MVC continua monólito.\nWorker é contêiner separado, mas compartilha DB/código.\nNão há HA nem escala horizontal implementadas."]
+  AWS["AWS Academy: só implantar após confirmar EC2,\ncréditos, tempo, rede e Docker no lab.\nCaso contrário, executar localmente."]
+  LIMIT -.-> COMPOSE
+  AWS -.-> COMPOSE

@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+/vendor/
+.DS_Store
+Thumbs.db
+*.log
+*.zip
+/storage/comprovantes/*
+/grafana-data/
+/mysql-data/

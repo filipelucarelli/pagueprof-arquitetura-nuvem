@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: PagueProf
+    orgId: 1
+    folder: PagueProf
+    type: file
+    disableDeletion: true
+    editable: true
+    options:
+      path: /var/lib/grafana/dashboards

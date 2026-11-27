@@ -1,0 +1,60 @@
+{
+  "id": null,
+  "uid": "pagueprof-real-demo",
+  "title": "PagueProf — operação da demonstração",
+  "description": "Painéis consultam o MySQL do ambiente Compose. Os dados somente aparecem após a equipe executar fluxos reais com registros fictícios.",
+  "tags": ["pagueprof", "atividade-final", "observabilidade"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "time": {"from": "now-24h", "to": "now"},
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Cobranças registradas",
+      "description": "Contagem atual na tabela cobrancas; inserir dados fictícios pela aplicação antes da captura.",
+      "datasource": {"type": "mysql", "uid": "pagueprof-mysql"},
+      "gridPos": {"h": 5, "w": 6, "x": 0, "y": 0},
+      "fieldConfig": {"defaults": {"color": {"mode": "thresholds"}, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}]}, "unit": "short"}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "orientation": "auto", "textMode": "auto", "wideLayout": true, "colorMode": "value", "graphMode": "area", "justifyMode": "auto"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "SELECT COUNT(*) AS total FROM cobrancas;", "datasource": {"type": "mysql", "uid": "pagueprof-mysql"}}]
+    },
+    {
+      "id": 2,
+      "type": "barchart",
+      "title": "Cobranças por status",
+      "description": "Agregação ao vivo da tabela cobrancas.",
+      "datasource": {"type": "mysql", "uid": "pagueprof-mysql"},
+      "gridPos": {"h": 8, "w": 12, "x": 6, "y": 0},
+      "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisCenteredZero": false, "axisColorMode": "text", "axisLabel": "Quantidade", "axisPlacement": "auto", "fillOpacity": 80, "gradientMode": "none", "lineWidth": 1, "scaleDistribution": {"type": "linear"}, "axisSoftMin": 0}}, "overrides": []},
+      "options": {"orientation": "horizontal", "xTickLabelRotation": 0, "xTickLabelSpacing": 0, "showValue": "always", "stacking": "none", "groupWidth": 0.7, "barWidth": 0.97, "barRadius": 0, "fullHighlight": false, "tooltip": {"mode": "single", "sort": "none"}, "legend": {"showLegend": false, "displayMode": "list", "placement": "bottom"}, "xField": "status"},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "SELECT status, COUNT(*) AS total FROM cobrancas GROUP BY status ORDER BY status;", "datasource": {"type": "mysql", "uid": "pagueprof-mysql"}}]
+    },
+    {
+      "id": 3,
+      "type": "table",
+      "title": "Fila de notificações por tipo e status",
+      "description": "Registros da fila persistida; não significa que o e-mail foi recebido pelo destinatário.",
+      "datasource": {"type": "mysql", "uid": "pagueprof-mysql"},
+      "gridPos": {"h": 8, "w": 6, "x": 18, "y": 0},
+      "fieldConfig": {"defaults": {"custom": {"align": "auto", "cellOptions": {"type": "auto"}, "inspect": false}}, "overrides": []},
+      "options": {"showHeader": true, "cellHeight": "sm", "footer": {"show": false, "reducer": ["sum"], "countRows": false, "fields": ""}},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "SELECT tipo, status, COUNT(*) AS total FROM notificacoes_email GROUP BY tipo, status ORDER BY tipo, status;", "datasource": {"type": "mysql", "uid": "pagueprof-mysql"}}]
+    },
+    {
+      "id": 4,
+      "type": "table",
+      "title": "Eventos recentes da fila",
+      "description": "Exibe campos operacionais sem expor mensagens de erro, destinatários ou comprovantes.",
+      "datasource": {"type": "mysql", "uid": "pagueprof-mysql"},
+      "gridPos": {"h": 9, "w": 24, "x": 0, "y": 8},
+      "fieldConfig": {"defaults": {"custom": {"align": "auto", "cellOptions": {"type": "auto"}, "inspect": false}}, "overrides": []},
+      "options": {"showHeader": true, "cellHeight": "sm", "footer": {"show": false, "reducer": ["sum"], "countRows": false, "fields": ""}},
+      "targets": [{"refId": "A", "format": "table", "rawSql": "SELECT id, tipo, status, tentativas, criado_em, enviada_em FROM notificacoes_email ORDER BY criado_em DESC LIMIT 20;", "datasource": {"type": "mysql", "uid": "pagueprof-mysql"}}]
+    }
+  ],
+  "annotations": {"list": []},
+  "links": []
+}

@@ -1,0 +1,12 @@
+.git
+.git/**
+.env
+.env.*
+**/.env
+**/.env.*
+!config/.env.example
+storage/comprovantes/**
+*.zip
+*.log
+.DS_Store
+Thumbs.db
