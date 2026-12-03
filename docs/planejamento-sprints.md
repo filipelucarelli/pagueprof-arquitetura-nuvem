@@ -10,6 +10,7 @@
 | S4 — Verificar e implantar | 30/11–01/12 | Iniciar Learner Lab, confirmar restrições e implantar em EC2 somente se permitido | Filipe (A), Henrique (R) | Decisão AWS/local registrada; deploy só declarado se validado |
 | S5 — Testes e demo | 02/12 | Teste ponta a ponta, evidências reais, revisão de segurança e gravação de contingência | Ambos | Demo reproduzível, evidência sanitizada, limitações honestas |
 | S6 — Apresentar e entregar | 03–04/12 | Slides/PDF, ensaio, congelamento e submissão individual do link no Blackboard | Filipe e Henrique | Ensaio abaixo de 20 min; ambos confirmam sua própria submissão |
+| S7 — Microsserviço de notificações | 03/12 | Extrair entrega de e-mail para serviço com imagem, API HTTP, banco e rede próprios, em Compose adicional | Henrique (R), Filipe (A) | Serviço sobe isolado, valida contrato e não expõe segredo; demo original preservada como fallback |
 
 ## Detalhe de execução e definição de pronto
 
@@ -18,6 +19,8 @@
 Confirmar as funcionalidades do sistema que serão mostradas, escolher um cenário fictício e percorrer o caminho de criar cobrança. Não publicar `.env` nem arquivos em `storage/comprovantes/`. Confirmar que o README não mantém o roster antigo do projeto anterior.
 
 **Pronto quando:** código e demo alvo estão entendidos, segredos/uploads removidos da distribuição, repositório correto definido e limite de microsserviços descrito sem exageros.
+
+A S7 responde ao requisito explícito de arquitetura de microsserviços. Ela foi implementada nesta cópia de trabalho e ainda precisa ser executada e validada no computador da equipe; até lá, não declarar como demonstração executada. O perfil original continua sendo o retorno seguro.
 
 ### S2 — Contêineres
 

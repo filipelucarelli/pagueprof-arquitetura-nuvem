@@ -1,0 +1,13 @@
+﻿# Registro sanitizado da demonstração local
+
+Data: 03/12/2026
+
+- A aplicação PagueProf foi aberta localmente pela porta 18081.
+- O frontend e a aplicação ficaram em execução; os bancos principal e de notificações e o serviço de notificações foram verificados como saudáveis.
+- Uma consulta ao banco principal retornou 4 cobranças naquele momento.
+- Uma consulta anterior ao banco de notificações mostrou um registro com status "delivered" e uma tentativa. Esse resultado foi observado antes dos testes posteriores.
+- O Grafana do projeto foi acessado localmente pela porta 3301 após usar a imagem grafana/grafana:10.3.1.
+- O dashboard do PagueProf foi aberto e capturado em docs/evidencias/grafana-dashboard.png.
+
+Este arquivo é um resumo das verificações, não uma cópia integral dos logs.
+Nenhum endereço de e-mail, destinatário, senha, token ou conteúdo de mensagem foi registrado.

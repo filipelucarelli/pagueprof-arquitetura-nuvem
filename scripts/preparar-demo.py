@@ -19,6 +19,9 @@ values = {
     "DB_ROOT_PASS": secrets.token_hex(24),
     "GRAFANA_ADMIN_PASSWORD": secrets.token_hex(24),
     "GRAFANA_DB_PASSWORD": secrets.token_hex(24),
+    "NOTIFICATION_DB_PASSWORD": secrets.token_hex(24),
+    "NOTIFICATION_DB_ROOT_PASSWORD": secrets.token_hex(24),
+    "NOTIFICATION_API_TOKEN": secrets.token_hex(32),
 }
 lines = []
 for line in text.splitlines():

@@ -1,0 +1,69 @@
+# Perfil arquitetural independente. A demonstração original continua em compose.yaml.
+# Execute sempre com ambos os arquivos: docker compose -f compose.yaml -f compose.microservices.yaml ...
+services:
+  app:
+    environment:
+      NOTIFICATION_API_URL: http://notification-service:8080/v1/notifications
+      NOTIFICATION_API_TOKEN: ${NOTIFICATION_API_TOKEN:?Defina NOTIFICATION_API_TOKEN no .env}
+    depends_on:
+      notification-service:
+        condition: service_healthy
+
+  notification-db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${NOTIFICATION_DB_NAME:-pagueprof_notifications}
+      MARIADB_USER: ${NOTIFICATION_DB_USER:-notification_app}
+      MARIADB_PASSWORD: ${NOTIFICATION_DB_PASSWORD:?Defina NOTIFICATION_DB_PASSWORD no .env}
+      MARIADB_ROOT_PASSWORD: ${NOTIFICATION_DB_ROOT_PASSWORD:?Defina NOTIFICATION_DB_ROOT_PASSWORD no .env}
+    volumes:
+      - notification_db_data:/var/lib/mysql
+    networks:
+      - notification_net
+    healthcheck:
+      test: ["CMD-SHELL", "healthcheck.sh --connect --innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  notification-service:
+    build:
+      context: ./notification-service
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      NOTIFICATION_API_TOKEN: ${NOTIFICATION_API_TOKEN:?Defina NOTIFICATION_API_TOKEN no .env}
+      NOTIFICATION_DB_HOST: notification-db
+      NOTIFICATION_DB_NAME: ${NOTIFICATION_DB_NAME:-pagueprof_notifications}
+      NOTIFICATION_DB_USER: ${NOTIFICATION_DB_USER:-notification_app}
+      NOTIFICATION_DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD:?Defina NOTIFICATION_DB_PASSWORD no .env}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_SECURITY: ${SMTP_SECURITY:-tls}
+      MAIL_FROM: ${MAIL_FROM:-}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-PagueProf Demo}
+    depends_on:
+      notification-db:
+        condition: service_healthy
+    expose:
+      - "8080"
+    networks:
+      - app_net
+      - notification_net
+    healthcheck:
+      test: ["CMD-SHELL", "php -r '$$r=@file_get_contents(\"http://127.0.0.1:8080/health\"); exit($$r!==false && strpos($$r,\"reachable\")!==false ? 0 : 1);'"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  notification_db_data:
+
+networks:
+  notification_net:
+    driver: bridge

@@ -8,13 +8,13 @@ Preparem uma demonstração ao vivo e uma gravação curta de contingência. Se 
 
 **0:00–1:30 — Cenário e problema (Filipe).** Explique como o profissional autônomo organiza clientes e cobranças, e o problema de depender de planilhas e mensagens. Apresente o PagueProf como aplicação de apoio, não como processador bancário.
 
-**1:30–3:00 — Escopo e arquitetura (Henrique).** Mostre o desenho em `docs/arquitetura.png` e descreva Nginx, PHP-FPM, MySQL, Grafana e tarefa de notificações. Destaque: há três camadas de execução, mas a aplicação PHP permanece um monólito MVC; o worker separado compartilha código e banco. Não há microsserviços completamente independentes.
+**1:30–3:00 — Escopo e arquitetura (Henrique).** Mostre o desenho em `docs/arquitetura.png`. Explique as três camadas: Nginx na apresentação, core PHP e serviço de notificações no backend, cada um com seu banco. Destaque que o `notification-service` tem imagem Docker, API HTTP autenticada e banco próprios, e não lê tabelas do core. Seja preciso: o core continua monólito MVC e a decomposição cobre o envio de e-mails, não todo o domínio. Diga também que o perfil de microsserviços foi implementado e ainda seria validado na máquina da equipe, enquanto a demo confirmada usa o perfil original.
 
 **3:00–5:00 — Infraestrutura e stack (Filipe).** Explique Docker Compose e as redes/volumes. Diga onde a demonstração foi realmente executada: AWS EC2 somente se o Learner Lab liberou e a equipe implantou; caso contrário, ambiente local. Mostre somente os recursos que foram observados na console.
 
 **5:00–9:00 — Aplicação e fluxo (Henrique).** Com dados fictícios, percorra cadastro/login, cliente e cobrança. Explique que o QR Pix é estático e sem valor e a confirmação é manual. Não use contas, comprovantes, valores ou dados reais.
 
-**9:00–12:00 — Worker, logs e eventos (Filipe).** Mostre a fila de notificações e a saída real do worker, se executado. Se SMTP estiver ausente, explique que a tentativa falha e que não é prova de entrega de e-mail.
+**9:00–12:00 — Notificações, logs e eventos (Filipe).** Mostre a fila de notificações e a saída real do worker, se executado. Explique o contrato do serviço: o core envia destinatário, assunto e corpo com chave de idempotência; o serviço grava no banco próprio e entrega por SMTP. Se SMTP estiver ausente, explique que a tentativa falha e que não é prova de entrega de e-mail. Não exiba token, senha ou endereço de destinatário.
 
 **12:00–14:30 — Monitoramento/Grafana (Henrique).** Abra a captura obtida durante execução ou o dashboard ainda ativo. Relacione painéis às tabelas e à ação demonstrada. Não use uma configuração JSON como se fosse evidência de dashboard executado.
 

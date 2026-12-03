@@ -5,6 +5,8 @@ final class Email
 {
     public function enviar(string $destinatario, string $assunto, string $mensagem, ?string $pixPayload=null): void
     {
+        $api=trim((string)(getenv('NOTIFICATION_API_URL')?:''));
+        if($api!==''){$this->enviarPeloServico($api,$destinatario,$assunto,$mensagem);return;}
         $host=Database::valor('SMTP_HOST');$porta=(int)Database::valor('SMTP_PORT','587');$usuario=Database::valor('SMTP_USER');$senha=Database::valor('SMTP_PASS');
         $de=Database::valor('MAIL_FROM');$nome=preg_replace('/[\r\n]+/',' ',Database::valor('MAIL_FROM_NAME','PagueProf'));$seguranca=strtolower(Database::valor('SMTP_SECURITY','tls'));
         if($host===''||$de===''||!filter_var($de,FILTER_VALIDATE_EMAIL)||!filter_var($destinatario,FILTER_VALIDATE_EMAIL))throw new RuntimeException('Configuração SMTP ou endereço de e-mail inválido.');
@@ -28,6 +30,19 @@ final class Email
             $dados=preg_replace('/(^|\r\n)\./','$1..',$dados)??$dados;
             $this->comando($socket,'DATA',[354]);fwrite($socket,$dados.".\r\n");$this->esperar($socket,[250]);$this->comando($socket,'QUIT',[221]);
         }finally{fclose($socket);}
+    }
+
+    private function enviarPeloServico(string $api,string $destinatario,string $assunto,string $mensagem): void
+    {
+        $token=(string)(getenv('NOTIFICATION_API_TOKEN')?:'');
+        if($token==='')throw new RuntimeException('Serviço de notificações sem token configurado.');
+        $payload=json_encode(['to'=>$destinatario,'subject'=>$assunto,'body'=>$mensagem,'idempotency_key'=>hash('sha256',strtolower($destinatario)."\0".$assunto."\0".$mensagem)],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
+        if($payload===false)throw new RuntimeException('Não foi possível preparar a notificação.');
+        $context=stream_context_create(['http'=>['method'=>'POST','header'=>"Content-Type: application/json\r\nAuthorization: Bearer ".$token."\r\nConnection: close\r\n",'content'=>$payload,'timeout'=>25,'ignore_errors'=>true]]);
+        $resposta=@file_get_contents($api,false,$context);$status=0;
+        foreach($http_response_header??[] as $header)if(preg_match('/^HTTP\/\S+\s+(\d{3})/',$header,$m))$status=(int)$m[1];
+        $json=is_string($resposta)?json_decode($resposta,true):null;
+        if($status!==200||!is_array($json)||($json['status']??'')!=='delivered')throw new RuntimeException('O microsserviço de notificações não confirmou a entrega.');
     }
 
     private function construirCorpoMime(string $mensagem,?string $imagemQr): array

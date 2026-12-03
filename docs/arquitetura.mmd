@@ -1,26 +1,20 @@
-flowchart LR
-  USER["Profissional / cliente\nNavegador"] -->|HTTP local ou via SSH tunnel| NGINX["frontend\nNginx: assets + reverse proxy"]
-  NGINX -->|FastCGI :9000\nsomente index.php| PHP["app\nPHP-FPM 8.3 / MVC"]
-  PHP -->|PDO\nrede Docker| MYSQL[("db\nMySQL 8.4\nvolume persistente")]
-  PHP -->|grava fila| Q["notificacoes_email\nno MySQL"]
-  WORKER["notifications-worker\nCLI: scripts/processar-emails.php\nexecução opcional"] -->|lê/atualiza fila| MYSQL
-  WORKER -. "SMTP só se configurado para caixa de teste" .-> SMTP["Servidor SMTP de teste"]
-  GRAFANA["grafana\nDashboard provisionado"] -->|SELECT somente leitura| MYSQL
-  NGINX -. "stdout/stderr" .-> LOGS["docker compose logs"]
-  PHP -. "stdout/stderr" .-> LOGS
-  WORKER -. "resumo de execução" .-> LOGS
-  GRAFANA -. "captura real após execução" .-> EVID["docs/evidencias/\nlogs + screenshot"]
+flowchart TB
+  U["Profissional / cliente<br/>navegador"] --> N["Nginx<br/>frontend + proxy"]
+  N --> C["Core PagueProf<br/>PHP 8.3 · MVC"]
+  C --> DB[("Banco core<br/>MariaDB 11.4")]
+  C -->|"HTTP REST + token"| NS["notification-service<br/>API PHP independente"]
+  NS --> NDB[("notification-db<br/>banco próprio")]
+  NS -->|"SMTP configurável"| SMTP["Servidor SMTP"]
+  G["Grafana<br/>dashboard"] -->|"SELECT somente leitura"| DB
 
-  subgraph COMPOSE["Docker Compose — prova de conceito em um host"]
-    NGINX
-    PHP
-    MYSQL
-    Q
-    WORKER
-    GRAFANA
+  subgraph PERFIL["Docker Compose — perfil de microsserviços (opt-in)"]
+    N
+    C
+    DB
+    NS
+    NDB
+    G
   end
 
-  LIMIT["Limite atual: PHP MVC continua monólito.\nWorker é contêiner separado, mas compartilha DB/código.\nNão há HA nem escala horizontal implementadas."]
-  AWS["AWS Academy: só implantar após confirmar EC2,\ncréditos, tempo, rede e Docker no lab.\nCaso contrário, executar localmente."]
-  LIMIT -.-> COMPOSE
-  AWS -.-> COMPOSE
+  NOTA["Escopo real: core continua monólito MVC.<br/>A extração cobre a entrega de e-mail.<br/>Sem broker, HA ou escala horizontal."]
+  PERFIL -.- NOTA

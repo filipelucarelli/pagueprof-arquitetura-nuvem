@@ -1,0 +1,12 @@
+name: pagueprof-demo-local
+
+services:
+  db:
+    image: mariadb:11.4
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+
+volumes:
+  mariadb_data:

@@ -121,7 +121,9 @@ Execute exatamente o mesmo `docker compose` localmente com dados fictícios. Gra
 
 ## Limites arquiteturais para a apresentação
 
-O Nginx, PHP-FPM e MySQL formam camadas separadas de execução. A aplicação PHP continua sendo MVC monolítico; o worker fica em contêiner separado, mas compartilha código e banco. Este pacote não instala cluster, load balancer ou banco replicado. Portanto, HA e escala horizontal são propostas futuras, não funcionalidades medidas. Apresente essa distinção claramente ao professor.
+O Nginx é a camada de apresentação; o core PHP e o `notification-service` formam o backend; cada serviço tem seu banco. O serviço de notificações tem imagem, API HTTP autenticada e banco próprios, e não consulta tabelas do core. O core continua MVC monolítico, e a decomposição cobre apenas a entrega de e-mails. Este pacote não instala cluster, load balancer, broker ou banco replicado; a entrega SMTP do serviço é síncrona. Portanto, HA e escala horizontal são propostas futuras, não funcionalidades medidas. Apresente essa distinção claramente ao professor.
+
+Para subir o perfil de microsserviços em uma instância autorizada, use os três arquivos Compose indicados no README e defina os segredos do serviço no `.env` da instância. O `notification-service` não publica porta no host; o acesso é apenas pela rede interna do Compose. Mantenha o perfil original como retorno caso a instância tenha pouca memória.
 
 ## Referências técnicas
 
