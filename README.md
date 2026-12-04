@@ -116,13 +116,9 @@ Esta configuração é uma prova de conceito em **um único host**, com uma inst
 
 Para evoluir, separar serviços por contrato, tornar sessões compartilháveis/externas, mover uploads para armazenamento de objetos, aplicar migrações versionadas e segredos gerenciados, usar banco gerenciado com backup/replica se autorizado, implantar mais de uma réplica web atrás de balanceamento e definir métricas/alertas. Não alegar que essas medidas foram implantadas ou testadas na atividade se forem apenas propostas.
 
-## Deploy no AWS Academy
-
-Consulte [`docs/deploy-aws-academy.md`](docs/deploy-aws-academy.md). A configuração não presume que o Learner Lab permita EC2, IP público, portas, Docker ou serviços gerenciados. Confirme o painel do lab e os limites antes de criar recursos. Se EC2/Docker não estiver disponível, execute localmente com Compose e documente essa limitação; não invente URL AWS. O roteiro de até 20 minutos está em [`docs/roteiro-apresentacao.md`](docs/roteiro-apresentacao.md); ele orienta, mas não substitui, a preparação dos slides/PDF da equipe.
-
 ## Equipe e RACI
 
-O RACI atual da atividade está em [`docs/RACI.md`](docs/RACI.md). O repositório herdado tinha nomes de outro grupo; foram removidos do README da atividade. Filipe Lucarelli e Henrique Mello devem, cada um, enviar a URL final do mesmo repositório Git no Blackboard.
+O RACI atual da atividade está em [`docs/RACI.md`](docs/RACI.md).
 
 ## Conteúdo do repositório
 
